@@ -350,8 +350,10 @@ function taBortPulse() {
 }
 function pinKnapp(p) { return document.querySelector('.farg[data-pin="' + p + '"]'); }
 
+let bildNr = 0; /* räknas upp för varje ny bild, så att en gammal klocka inte går vidare */
 function startaBild(tyst) {
   const u = uppgift();
+  bildNr += 1;
   S.fel = 0; S.klar = false; S.ratt = false; S.bland = []; S.hint = false;
   S.losning = losningFur(u.mål);
   S.ritas = true;
@@ -434,7 +436,11 @@ function färdig() {
   skicka('round_done', Math.round(((S.niva * 5 + S.i + 1) / D.ANTAL) * 100));
   visaPrickar();
   layout();
-  setTimeout(function () { if (S.klar) stegaVidare(); }, 2600);
+  /* vidare först när rösten har läst klart (minst 2,6 s) */
+  const mitt = bildNr;
+  setTimeout(function () {
+    window.__rostNar(function () { if (S.klar && bildNr === mitt && $('#ruta').hidden) stegaVidare(); });
+  }, 2600);
 }
 
 function stegaVidare() {
